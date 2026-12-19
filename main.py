@@ -1,52 +1,41 @@
-"""Luxury Vanilla Coffee Room Scent Recipe.
+"""Turndown Bowl: Coffee First, Vanilla All Evening — write the recipe to entry.txt.
 
-Writes a short English room-scent recipe to entry.txt.
-Pure standard library, deterministic output.
+A dry, two-layer room scent: a warm coffee-and-cacao salt base under a
+vanilla-sugar crust, so coffee arrives first and vanilla leads all evening.
+Pure standard library and deterministic; the recipe text is fixed below.
 """
 
 import os
 
-TEXT = """Vanilla on Warm Salt, Coffee Second
+TEXT = """Turndown Bowl: Coffee First, Vanilla All Evening
 
-Heat 180 g coarse sea salt in a dry heavy pan, medium-low, 5 minutes,
-stirring, until it pours like dry sand. Off the heat, stir in 18 g whole
-coffee beans, coarsely cracked not ground, seeds and snipped pod of
-1 vanilla bean, and 10 g demerara sugar. Cover; bloom 10 minutes. Tip
-into a shallow ceramic bowl; stir hourly.
+Heat 180 g coarse sea salt in a dry 20 cm pan, medium-low, 6 minutes, stirring, until it pours like dry sand. Off the heat stir in 16 g coffee beans, coarsely cracked, 4 g cocoa nibs, 8 g demerara. Tip into a 15 cm bowl: the warm base. Rub seeds of 1 vanilla bean into 6 g demerara, snip pod over it, sprinkle on top as a crust. Do not stir. Rest 10 minutes; one bowl scents 20 m².
 
-Vanilla first, warm; freshly cracked roast beneath, faint
-caramel, clean mineral warmth: a pastry counter, not a spice shop.
+Coffee and cacao arrive first, toasted; then vanilla rises slowly through the crust, creamy with caramel, leading all evening over mineral warmth: a hotel turndown, lights low.
 
-Salt holds heat and lets scent out slowly; vanilla off the heat never
-scorches; cracked beans scent without bitter dust.
-
-Lasts an evening; rewarm 3 minutes next day, discard after 3 days. Room
-scent only, never for skin. Scented salt is not food. Mind the hot pan.
-No flammable solvents.
-"""
+Stir after an hour to renew. Rewarm base 3 minutes next evening under fresh vanilla sugar; discard after 2 days. Room only, never skin or food. Mind hot salt. No flammable solvents."""
 
 
 def output_dir():
-    """Return the directory entry.txt should be written to."""
-    chosen = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    try:
-        os.makedirs(chosen, exist_ok=True)
-        probe = os.path.join(chosen, ".write_probe")
-        with open(probe, "w", encoding="utf-8") as handle:
-            handle.write("ok")
-        os.remove(probe)
-        return chosen
-    except OSError:
-        fallback = os.path.join(os.getcwd(), "output")
-        os.makedirs(fallback, exist_ok=True)
-        return fallback
+    """Return a writable output directory, probing before committing to it."""
+    candidates = [os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"), os.path.join(os.getcwd(), "output")]
+    for candidate in candidates:
+        try:
+            os.makedirs(candidate, exist_ok=True)
+            probe = os.path.join(candidate, ".write-probe")
+            with open(probe, "w", encoding="utf-8") as handle:
+                handle.write("ok")
+            os.remove(probe)
+            return candidate
+        except OSError:
+            continue
+    raise OSError("no writable output directory")
 
 
 def main():
     text = TEXT.strip() + "\n"
-    assert 1 <= len(text) <= 800, len(text)
-    directory = output_dir()
-    path = os.path.join(directory, "entry.txt")
+    assert 1 <= len(text) <= 800
+    path = os.path.join(output_dir(), "entry.txt")
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(text)
     print(len(text))
